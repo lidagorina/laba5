@@ -1,0 +1,17 @@
+# Сборка (VS Code кладёт сюда main.o и outDebug)
+build/
+*.o
+*.out
+*.exe
+lab5
+outDebug
+
+# Файлы, которые программа создаёт сама при запуске
+output.txt
+random_input.txt
+
+# Настройки редактора
+.vscode/
+
+# Служебные файлы macOS
+.DS_Store
