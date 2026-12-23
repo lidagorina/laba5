@@ -11,6 +11,7 @@ using namespace std;
 
 const size_t MAX_ANIMALS = 10000;   // защита от слишком большого числа зверей
 
+//простая фабрика. одна функция с if, знает про все подвиды 
 // Создать хищника нужного подвида: 0 - волк, 1 - тигр, 2 - медведь
 Animal* createPredator(int type, int x, int y, int d, int k) {
     if (type == 1) return new Tiger(x, y, d, k);
@@ -82,13 +83,13 @@ bool loadFromFile(string fileName, int& N, int& M, int& T, vector<Animal*>& anim
         stringstream ss(line);
 
         if (!(ss >> x >> y >> d >> k) || x < 0 || x >= N || y < 0 || y >= M
-            || d < 0 || d > 3 || k < 1) {
+            || d < 0 || d > 3 || k < 1) { //по очереди читает из строки 4 числа
             cout << "Ошибка в описании зверя номер " << i + 1 << endl;
             return false;
         }
         ss >> type;         // пятое число необязательное
 
-        if (i < R) {
+        if (i < R) { //первые строки жертвы, а остальные хищники
             animals.push_back(new Prey(x, y, d, k));
         } else {
             animals.push_back(createPredator(type, x, y, d, k));
@@ -229,7 +230,7 @@ int main() {
 #endif
     srand((unsigned int)time(nullptr));
 
-    cout << "=== Хищник - жертва ===\n";
+    cout << "      Хищник - жертва\n";
     cout << "1 - взять зверей из файла input.txt\n";
     cout << "2 - создать случайных зверей\n";
     int mode = readNumber("Режим", 1, 2);
