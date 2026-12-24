@@ -7,29 +7,26 @@
 #include <cstdlib>
 using namespace std;
 
-// Максимальный возраст (у хищника он больше, чем у жертвы)
 const int PREY_MAX_AGE = 10;
 const int PREDATOR_MAX_AGE = 15;
 
-// Базовый класс: любой зверь
 class Animal {
-protected: //Инкапсуляция
-    int x, y;       // координаты на поле
+protected:
+    int x, y;
     int d;          // направление: 0 - вверх, 1 - вправо, 2 - вниз, 3 - влево
     int k;          // раз в k ходов зверь поворачивает
-    int age;        // возраст
-    int satiety;    // сытость (сколько жертв съедено)
-    int steps;      // сколько ходов зверь уже сделал
-    bool alive;     // жив или нет
+    int age;
+    int satiety;
+    int steps;
+    bool alive;
 
-    // Общая часть движения: сдвинуться на step клеток и, если пора, повернуть
     void moveBy(int step, int N, int M) {
         if (d == 0) y = y - step;
         if (d == 1) x = x + step;
         if (d == 2) y = y + step;
         if (d == 3) x = x - step;
 
-        // вышли за край поля - появляемся с другой стороны
+        // поле замкнуто: вышли за край - появляемся с другой стороны
         x = (x % N + N) % N;
         y = (y % M + M) % M;
 
@@ -40,7 +37,6 @@ protected: //Инкапсуляция
     }
 
 public:
-//Конструктор вызывается сам при создании объекта и задаёт начальные значения
     Animal(int x0, int y0, int d0, int k0) {
         x = x0;
         y = y0;
@@ -52,10 +48,9 @@ public:
         alive = true;
     }
 
-    // Виртуальный деструктор нужен
+    // виртуальный деструктор: нужен для delete через Animal*
     virtual ~Animal() {}
 
-    //какой метод вызвать, решается во время работы программы по настоящему типу объекта
     // Чисто виртуальные методы: каждый наследник пишет их сам
     virtual void move(int N, int M) = 0;                 // этап 1
     virtual void eat(vector<Animal*>& animals) = 0;      // этап 2
@@ -73,19 +68,16 @@ public:
     void kill() { alive = false; }
 };
 
-// Жертва: заяц наследник
-class Prey : public Animal { //создание класса на основе другого
+class Prey : public Animal {
 public:
     Prey(int x0, int y0, int d0, int k0) : Animal(x0, y0, d0, k0) {}
 
-    void move(int N, int M) override { moveBy(1, N, M); } //Переопределение – наследник пишет свою версию виртуального метода.
+    void move(int N, int M) override { moveBy(1, N, M); }
 
-    // заяц никого не ест
     void eat(vector<Animal*>&) override {} 
 
     void growOld() override { age++; }
 
-    // размножается в возрасте 5 и 10
     Animal* reproduce() override {
         if (age == 5 || age == 10) {
             return new Prey(x, y, d, k);
@@ -102,11 +94,9 @@ public:
     char getSymbol() const override { return 'R'; }
 };
 
-//«Фабричный метод» – порождающий паттерн: базовый класс решает, когда создать объект, а наследник решает, какой именно
-// Хищники. общее поведение всех подвидов 
+// Фабричный метод: Predator решает, когда родить, подвид в createChild() - кого
 class Predator : public Animal {
 protected:
-    // Каждый подвид создаёт детёныша своего подвида
     virtual Animal* createChild() = 0;
 
 public:
@@ -115,7 +105,7 @@ public:
     void move(int N, int M) override { moveBy(2, N, M); }
 
     void eat(vector<Animal*>& animals) override {
-        // 1) драка с хищниками другого подвида (сытость не растёт)
+        // 1) драка с хищником другого подвида, сытость не растёт
         for (size_t i = 0; i < animals.size(); i++) {
             Animal* other = animals[i];
             if (other->isAlive() && other->isPredator()
@@ -145,7 +135,6 @@ public:
 
     void growOld() override { age++; }
 
-    // размножается, когда съел двух жертв
     Animal* reproduce() override {
         if (satiety >= 2) {
             satiety = satiety - 2;
@@ -162,7 +151,6 @@ public:
 };
 
 
-//Подвиды хищников. конкретные классы
 class Wolf : public Predator {
 protected:
     Animal* createChild() override { return new Wolf(x, y, d, k); }

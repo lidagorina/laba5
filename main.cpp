@@ -9,17 +9,15 @@
 #include "animals.h"
 using namespace std;
 
-const size_t MAX_ANIMALS = 10000;   // защита от слишком большого числа зверей
+const size_t MAX_ANIMALS = 10000;
 
-//простая фабрика. одна функция с if, знает про все подвиды 
-// Создать хищника нужного подвида: 0 - волк, 1 - тигр, 2 - медведь
+// Простая фабрика: 0 - волк, 1 - тигр, 2 - медведь
 Animal* createPredator(int type, int x, int y, int d, int k) {
     if (type == 1) return new Tiger(x, y, d, k);
     if (type == 2) return new Bear(x, y, d, k);
     return new Wolf(x, y, d, k);
 }
 
-// Прочитать с клавиатуры целое число от minValue до maxValue
 int readNumber(string text, int minValue, int maxValue) {
     int value;
     while (true) {
@@ -37,7 +35,6 @@ int readNumber(string text, int minValue, int maxValue) {
     }
 }
 
-// Удалить всех зверей и освободить память
 void clearAnimals(vector<Animal*>& animals) {
     for (size_t i = 0; i < animals.size(); i++) {
         delete animals[i];
@@ -45,7 +42,6 @@ void clearAnimals(vector<Animal*>& animals) {
     animals.clear();
 }
 
-// Убрать из массива погибших зверей
 void removeDead(vector<Animal*>& animals) {
     vector<Animal*> living;
     for (size_t i = 0; i < animals.size(); i++) {
@@ -58,7 +54,6 @@ void removeDead(vector<Animal*>& animals) {
     animals = living;
 }
 
-// Прочитать начальные данные из файла
 bool loadFromFile(string fileName, int& N, int& M, int& T, vector<Animal*>& animals) {
     ifstream fin(fileName);
     if (!fin) {
@@ -83,13 +78,13 @@ bool loadFromFile(string fileName, int& N, int& M, int& T, vector<Animal*>& anim
         stringstream ss(line);
 
         if (!(ss >> x >> y >> d >> k) || x < 0 || x >= N || y < 0 || y >= M
-            || d < 0 || d > 3 || k < 1) { //по очереди читает из строки 4 числа
+            || d < 0 || d > 3 || k < 1) {
             cout << "Ошибка в описании зверя номер " << i + 1 << endl;
             return false;
         }
-        ss >> type;         // пятое число необязательное
+        ss >> type;
 
-        if (i < R) { //первые строки жертвы, а остальные хищники
+        if (i < R) {
             animals.push_back(new Prey(x, y, d, k));
         } else {
             animals.push_back(createPredator(type, x, y, d, k));
@@ -113,7 +108,7 @@ void generateFile(string fileName) {
         fout << rand() % N << " " << rand() % M << " "
              << rand() % 4 << " " << rand() % 5 + 1;
         if (i >= R) {
-            fout << " " << rand() % 3;      // подвид хищника
+            fout << " " << rand() % 3;
         }
         fout << endl;
     }
@@ -124,12 +119,11 @@ void generateFile(string fileName) {
 void drawField(string title, const vector<Animal*>& animals, int N, int M) {
     const string symbols = "RWTB";      // заяц, волк, тигр, медведь
 
-    // собираем текст каждой клетки, например "R2W1"
     vector<vector<string>> cells((size_t)M, vector<string>((size_t)N));
     size_t width = 2;
     for (int y = 0; y < M; y++) {
         for (int x = 0; x < N; x++) {
-            string& cell = cells[(size_t)y][(size_t)x];     // текущая клетка
+            string& cell = cells[(size_t)y][(size_t)x];
             for (size_t s = 0; s < symbols.size(); s++) {
                 int count = 0;
                 for (size_t i = 0; i < animals.size(); i++) {
@@ -162,7 +156,6 @@ void drawField(string title, const vector<Animal*>& animals, int N, int M) {
     }
 }
 
-// Один ход: пять этапов
 void makeTurn(vector<Animal*>& animals, int N, int M, bool show) {
     // 1. Движение
     for (size_t i = 0; i < animals.size(); i++) {
@@ -203,7 +196,6 @@ void makeTurn(vector<Animal*>& animals, int N, int M, bool show) {
     if (show) drawField("5) Вымирание", animals, N, M);
 }
 
-// Итоговое поле в формате из задания
 string makeResult(const vector<Animal*>& animals, int N, int M) {
     string result;
     for (int y = 0; y < M; y++) {
